@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Client Request Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Client Request Tracker</h1>
+
+    <section class="card">
+      <h2>Add a request</h2>
+      <form id="request-form" novalidate>
+        <label>
+          Client name
+          <input type="text" id="client_name" />
+        </label>
+        <label>
+          Description
+          <textarea id="description" rows="3"></textarea>
+        </label>
+        <label>
+          Deadline
+          <input type="date" id="deadline" />
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="is_urgent" />
+          Mark as urgent
+        </label>
+        <p id="form-error" class="error" role="alert"></p>
+        <button type="submit">Add request</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Requests</h2>
+      <div class="filters" id="filters">
+        <button type="button" data-status="" class="active">All</button>
+        <button type="button" data-status="new">New</button>
+        <button type="button" data-status="in_progress">In progress</button>
+        <button type="button" data-status="done">Done</button>
+      </div>
+      <p id="list-message" class="muted"></p>
+      <ul id="request-list" class="list"></ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
