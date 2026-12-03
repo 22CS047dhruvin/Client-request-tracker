@@ -41,6 +41,13 @@ function render(requests) {
   }
 }
 
+function addBadge(parent, kind, text) {
+  const badge = document.createElement('span');
+  badge.className = 'badge ' + kind;
+  badge.textContent = text;
+  parent.appendChild(badge);
+}
+
 function renderItem(r) {
   const li = document.createElement('li');
   li.className = 'item' + (r.status === 'done' ? ' done' : '');
@@ -52,11 +59,10 @@ function renderItem(r) {
   name.textContent = r.client_name;
   header.appendChild(name);
 
-  if (r.is_urgent) {
-    const badge = document.createElement('span');
-    badge.className = 'badge urgent';
-    badge.textContent = 'URGENT';
-    header.appendChild(badge);
+    if (r.status !== 'done') {
+    if (r.urgency === 'overdue') addBadge(header, 'overdue', 'OVERDUE');
+    if (r.is_urgent) addBadge(header, 'urgent', 'URGENT');
+    if (r.urgency === 'soon') addBadge(header, 'soon', 'DUE SOON');
   }
 
   const desc = document.createElement('p');
