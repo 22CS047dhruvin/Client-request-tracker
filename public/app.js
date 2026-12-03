@@ -2,6 +2,11 @@ const form = document.getElementById('request-form');
 const formError = document.getElementById('form-error');
 const listEl = document.getElementById('request-list');
 const messageEl = document.getElementById('list-message');
+const filtersEl = document.getElementById('filters');
+
+let currentFilter = '';
+
+const STATUS_LABELS = { new: 'New', in_progress: 'In progress', done: 'Done' };
 
 // One helper so every API call handles errors the same way
 async function api(path, options) {
@@ -19,7 +24,8 @@ async function api(path, options) {
 async function loadRequests() {
   messageEl.textContent = 'Loading...';
   try {
-    const requests = await api('/api/requests');
+    const query = currentFilter ? '?status=' + encodeURIComponent(currentFilter) : '';
+    const requests = await api('/api/requests' + query);
     render(requests);
   } catch (err) {
     listEl.innerHTML = '';
@@ -37,20 +43,66 @@ function render(requests) {
 
 function renderItem(r) {
   const li = document.createElement('li');
-  li.className = 'item';
+  li.className = 'item' + (r.status === 'done' ? ' done' : '');
+
+  const header = document.createElement('div');
+  header.className = 'item-header';
 
   const name = document.createElement('strong');
   name.textContent = r.client_name;
+  header.appendChild(name);
+
+  if (r.is_urgent) {
+    const badge = document.createElement('span');
+    badge.className = 'badge urgent';
+    badge.textContent = 'URGENT';
+    header.appendChild(badge);
+  }
 
   const desc = document.createElement('p');
   desc.textContent = r.description;
 
   const meta = document.createElement('p');
   meta.className = 'muted';
-  meta.textContent = 'Deadline: ' + r.deadline + ' | Status: ' + r.status;
+  meta.textContent = 'Deadline: ' + r.deadline;
 
-  li.append(name, desc, meta);
+  const controls = document.createElement('div');
+  controls.className = 'controls';
+
+  const select = document.createElement('select');
+  for (const [value, label] of Object.entries(STATUS_LABELS)) {
+    const opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = label;
+    opt.selected = r.status === value;
+    select.appendChild(opt);
+  }
+  select.addEventListener('change', () =>
+    updateRequest(r.id, { status: select.value })
+  );
+
+  const urgentBtn = document.createElement('button');
+  urgentBtn.type = 'button';
+  urgentBtn.textContent = r.is_urgent ? 'Remove urgent' : 'Mark urgent';
+  urgentBtn.addEventListener('click', () =>
+    updateRequest(r.id, { is_urgent: !r.is_urgent })
+  );
+
+  controls.append(select, urgentBtn);
+  li.append(header, desc, meta, controls);
   return li;
+}
+
+async function updateRequest(id, changes) {
+  try {
+    await api('/api/requests/' + id, {
+      method: 'PATCH',
+      body: JSON.stringify(changes),
+    });
+    await loadRequests();
+  } catch (err) {
+    messageEl.textContent = 'Update failed: ' + err.message;
+  }
 }
 
 form.addEventListener('submit', async (e) => {
@@ -71,6 +123,16 @@ form.addEventListener('submit', async (e) => {
   } catch (err) {
     formError.textContent = err.message;
   }
+});
+
+filtersEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-status]');
+  if (!btn) return;
+  currentFilter = btn.dataset.status;
+  for (const b of filtersEl.querySelectorAll('button')) {
+    b.classList.toggle('active', b === btn);
+  }
+  loadRequests();
 });
 
 loadRequests();
