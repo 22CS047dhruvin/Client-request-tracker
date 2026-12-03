@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const DATA_DIR = path.join(__dirname, 'data');
-const DATA_FILE = path.join(DATA_DIR, 'requests.json');
+const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'requests.json');
+const DATA_DIR = path.dirname(DATA_FILE);
 
 function load() {
   try {
