@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const store = require('./store');
+const { addUrgency, sortByPriority, todayString } = require('./urgency');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -43,7 +44,7 @@ app.post('/api/requests', (req, res) => {
     deadline,
     is_urgent: Boolean(is_urgent),
   });
-  res.status(201).json(created);
+    res.status(201).json(addUrgency(created, todayString()));
 });
 
 // List requests, optionally filtered by status
@@ -54,7 +55,9 @@ app.get('/api/requests', (req, res) => {
       .status(400)
       .json({ errors: [`status must be one of: ${VALID_STATUSES.join(', ')}`] });
   }
-  res.json(store.listRequests(status));
+    const today = todayString();
+  const list = store.listRequests(status).map((r) => addUrgency(r, today));
+  res.json(sortByPriority(list));
 });
 
 // Update status and/or urgent flag
@@ -94,7 +97,7 @@ app.patch('/api/requests/:id', (req, res) => {
     return res.status(400).json({ errors });
   }
 
-  res.json(store.updateRequest(id, updates));
+    res.json(addUrgency(store.updateRequest(id, updates), todayString()));
 });
 
 if (require.main === module) {
